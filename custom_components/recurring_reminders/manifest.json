@@ -1,0 +1,13 @@
+{
+  "domain": "recurring_reminders",
+  "name": "Recurring Reminders",
+  "categories": ["helpers"],
+  "codeowners": ["@AndresDuran53"],
+  "config_flow": true,
+  "documentation": "https://github.com/AndresDuran53/recurring-reminders",
+  "integration_type": "helper",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/AndresDuran53/recurring-reminders/issues",
+  "requirements": [],
+  "version": "0.0.1"
+}

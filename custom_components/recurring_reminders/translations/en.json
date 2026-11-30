@@ -1,0 +1,12 @@
+{
+  "config": {
+    "abort": {
+      "not_implemented": "Recurring Reminders is not implemented yet."
+    }
+  },
+  "exceptions": {
+    "not_implemented": {
+      "message": "Recurring Reminders is not implemented yet."
+    }
+  }
+}
