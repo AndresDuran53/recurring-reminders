@@ -18,18 +18,33 @@ change. Adapt the workflow to the task, toolchain, and user's constraints.
   the data shape, system boundary, and observable result before changing logic.
 - **Keep the change small.** Prefer one clear source of truth and the smallest
   change that achieves the requested result. Remove unnecessary complexity
-  before introducing more.
+  before introducing more. Start simple and let structure evolve with concrete
+  requirements: avoid premature abstraction and designs that needlessly
+  constrain later change.
 - **Use TDD when practical.** For behavior changes, add a focused test that
   demonstrates the expected behavior, observe it fail for the intended reason,
   then implement the smallest fix. If a meaningful failing test is impractical,
   do not write a test that merely restates the implementation.
 - **Think from the domain outward.** Model important invariants in types and
-  data structures. Validate external input at boundaries, keep policy separate
-  from I/O, and use pure logic where that makes behavior easier to verify.
-- **Respect ownership and concurrency.** Avoid sharing mutable state between
-  independent work. Where concurrent writes matter, define ownership and
-  synchronization. Make operations idempotent when retries or restart recovery
-  require it.
+  data structures. Validate external input at boundaries and use pure logic
+  where that makes behavior easier to verify.
+- **Separate responsibilities.** Keep business logic, integrations,
+  configuration, and shared utilities apart (e.g. policy separate from I/O) to
+  limit coupling. Use composable designs (dependency injection, interfaces,
+  registries, reusable components) only when they give a tangible benefit such
+  as testability or a real second implementation; they are tools, not
+  requirements. Remove duplication once a pattern is real, not before.
+- **Externalize configuration.** Keep environment-specific settings
+  configurable and provide a clear template or example. Never commit real
+  credentials or secrets.
+- **Design for failure.** Treat external dependencies as unreliable: use
+  timeouts, bounded retries, and explicit error handling. Make operations
+  idempotent when retries or restart recovery require it.
+- **Use resources deliberately.** Avoid redundant processing, excess polling,
+  and needless state updates; prefer event-driven mechanisms where they fit.
+  Add queues, throttling, or synchronization only when justified. Avoid sharing
+  mutable state between independent work, and where concurrent writes matter,
+  define ownership.
 - **Reconsider assumptions when approaches repeat.** If multiple fixes fail
   for the same underlying reason, revisit the premise before trying another
   variation.
@@ -46,6 +61,12 @@ change. Adapt the workflow to the task, toolchain, and user's constraints.
 - Add tests for meaningful behavior and edge cases. Use project-supported
   linters and test tools; do not impose arbitrary coverage or complexity
   thresholds or install companion tools without a clear project need.
+- Make behavior observable: log or expose diagnostics with enough context to
+  act on, without noise or sensitive data.
+- For experiments, evaluations, and performance analysis, use reproducible
+  inputs, explicit parameters, and measurable criteria.
+- Keep documentation accurate and aligned with implementation. Update relevant
+  documentation when behavior, configuration, or usage changes.
 
 ## Follow Practice
 
