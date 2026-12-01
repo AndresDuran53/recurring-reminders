@@ -1,12 +1,61 @@
 {
   "config": {
-    "abort": {
-      "not_implemented": "Recurring Reminders is not implemented yet."
+    "step": {
+      "user": {
+        "title": "Create a Reminder",
+        "description": "Choose a device to reference. Reminders do not run actions yet.",
+        "data": {
+          "name": "Name",
+          "device_id": "Device"
+        },
+        "data_description": {
+          "name": "A name for this Reminder.",
+          "device_id": "The Home Assistant device to reference."
+        }
+      }
+    },
+    "error": {
+      "invalid_name": "Enter a name for the Reminder.",
+      "device_not_found": "The selected device no longer exists."
     }
   },
-  "exceptions": {
-    "not_implemented": {
-      "message": "Recurring Reminders is not implemented yet."
+  "config_subentries": {
+    "reminder": {
+      "entry_type": "Reminder",
+      "initiate_flow": {
+        "user": "Add Reminder",
+        "reconfigure": "Edit Reminder"
+      },
+      "step": {
+        "user": {
+          "title": "Add Reminder",
+          "description": "Choose a device to reference. Reminders do not run actions yet.",
+          "data": {
+            "name": "Name",
+            "device_id": "Device"
+          },
+          "data_description": {
+            "name": "A name for this Reminder.",
+            "device_id": "The Home Assistant device to reference."
+          }
+        },
+        "reconfigure": {
+          "title": "Edit Reminder",
+          "data": {
+            "name": "Name",
+            "device_id": "Device"
+          },
+          "data_description": {
+            "name": "A name for this Reminder.",
+            "device_id": "The Home Assistant device to reference."
+          }
+        }
+      },
+      "error": {
+        "invalid_name": "Enter a name for the Reminder.",
+        "device_not_found": "The selected device no longer exists.",
+        "same_device": "A Reminder cannot reference itself."
+      }
     }
   }
 }

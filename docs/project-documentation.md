@@ -7,15 +7,15 @@ Home Assistant documentation.
 
 ## Status and scope
 
-**Implemented:** a Home Assistant custom integration scaffold under
-`custom_components/recurring_reminders/`. Its config flow deliberately aborts;
-entry setup deliberately raises a translated not-implemented error. Tests
-assert these two guardrails.
+**Implemented:** one integration config entry manages Reminder config
+subentries. Users create a named Reminder and select an existing Home Assistant
+device, add more Reminders, and edit or remove them independently. Each
+subentry registers a distinct Home Assistant device. The selected device ID is
+stored as configuration and is not acted upon.
 
-**Not implemented:** reminder management, a reminder model, scheduling or
-recurrence, action execution, condition evaluation, persistence, runtime
-coordination, options flow, and entities. Do not imply the integration is
-usable or add success-shaped placeholders.
+**Not implemented:** scheduling or recurrence, action execution, condition
+evaluation, persistent runtime state, runtime coordination, and entities.
+Configuration is persisted by Home Assistant; it does not yet produce reminders.
 
 ## Current product brief
 
@@ -69,13 +69,13 @@ None is implemented.
 | Location | Responsibility today |
 | --- | --- |
 | `custom_components/recurring_reminders/manifest.json` | Domain metadata, Marketplace links, category, and config-flow declaration. |
-| `__init__.py` | Config-entry setup guard; always rejects setup for now. |
-| `config_flow.py` | User flow guard; always aborts for now. |
-| `const.py` | Integration domain constant. |
+| `__init__.py` | Registers Reminder devices and synchronizes them with subentries. |
+| `config_flow.py` | Creates the integration and its first Reminder; adds and reconfigures Reminders. |
+| `const.py` | Integration domain and Reminder subentry type. |
 | `translations/en.json` | Complete English translation for the custom integration. |
 | `brand/` | Home Assistant integration icon and logo. |
-| `tests/test_config_flow.py` | Verifies the flow abort and creates no entry. |
-| `tests/test_init.py` | Verifies config-entry setup fails. |
+| `tests/test_config_flow.py` | Exercises creation, editing, validation, and removal. |
+| `tests/test_init.py` | Exercises setup, reload, and entry removal. |
 | `pyproject.toml`, `requirements-dev.txt` | Pytest/Ruff configuration and dev dependencies. |
 | `.github/workflows/ci.yml` | Ruff, pytest, and hassfest validation. |
 | `.github/workflows/validate.yaml` | HACS repository validation. |
@@ -88,31 +88,39 @@ responsibilities and interfaces are justified; do not create empty shells.
 
 ## Proposed architecture
 
-**Status: proposal, not implemented or validated.** Keep Home Assistant
-integration concerns separate from reminder policy, and avoid additional
-layers until needed.
+**Status: future components are proposals, not implemented or validated.**
+Keep Home Assistant integration concerns separate from reminder policy, and
+avoid additional layers until needed.
 
 | Component | Proposed responsibility | Current status |
 | --- | --- | --- |
-| Integration lifecycle | Validate/load an entry, initialize its runtime, forward platforms, and release resources on unload. | Setup intentionally fails; no successful lifecycle exists. |
-| Configuration | Collect and validate each Reminder's name, action targets, schedule, repetition, and termination conditions through supported Home Assistant UI flows. | User flow intentionally aborts; form shape and storage are absent. |
+| Integration lifecycle | Load an entry, initialize any future runtime, and release resources on unload. | Setup registers devices; an unload-owned listener updates them when subentries change. No platforms or runtime resources exist. |
+| Configuration | Collect and validate each Reminder's name, action targets, schedule, repetition, and termination conditions through supported Home Assistant UI flows. | Name and one device reference are configured through the entry and subentry flows; other fields are absent. |
 | Reminder model | Represent a reminder definition and domain state without Home Assistant I/O or timer resources. | Absent. |
 | Scheduler | Determine due instants from the weekly schedule and optional repeat interval, then notify runtime; do not execute actions or own termination policy. | Absent; time-zone, DST, and missed-run semantics are unresolved. |
 | Runtime | Coordinate due work, lifecycle policy, conditions, action attempts, and startup/shutdown. | Absent; whether it belongs in a dedicated manager or a module named `coordinator.py` is unresolved. |
 | Home Assistant adapters | Validate/invoke configured actions or targets and evaluate termination conditions using supported APIs. | Absent; exact action/condition formats and APIs require future verification. |
-| Persistence | Store persistent reminder state and handle schema evolution; keep tasks and timers ephemeral. | Absent; persistence details and recovery behavior are unresolved. |
-| Entity platforms | Represent each Reminder as a Home Assistant device and expose the required state or controls. | Absent; device-registry mapping, entity types, and whether `repeat_status` is an entity are unresolved. |
+| Persistence | Store persistent reminder state and handle schema evolution; keep tasks and timers ephemeral. | Home Assistant persists configuration subentries; runtime state and recovery remain unresolved. |
+| Entity platforms | Expose the required state or controls on Reminder devices. | Devices are registered directly without entities; future entity types and whether `repeat_status` is an entity are unresolved. |
 
 These are responsibility boundaries, not instructions to create one class or
 file per row. A timer-driven runtime is not automatically a Home Assistant
 `DataUpdateCoordinator`; use that abstraction only if its current purpose fits.
 
-The product brief requires independently configurable Reminder devices but
-does not decide how those devices map to config entries, subentries, or
-entities. Config subentries are one candidate; separate entries or another
-supported structure remain alternatives. Decide after considering the
-declared HA support range, UX, storage, and removal semantics. No config-entry
-topology is accepted yet.
+The owner chose centralized management in one integration instance. One
+config entry holds one subentry per Reminder; the initial flow creates the
+first, and the subentry flow adds or edits later Reminders. A stable subentry ID
+identifies each device, independently of its name or selected device. The
+device registry associates it with its subentry and cleans it up on removal.
+Subentry titles are the Reminder names. A config-entry update listener updates
+device names and registers newly added devices without reloading. The listener
+is removed on unload.
+
+Each Reminder stores one selected device-registry ID, not an action or a
+device relationship such as `via_device_id`. New selections must exist, and a
+Reminder cannot select itself. If a previously selected device is removed, its
+ID remains stored and the Reminder can still load or be renamed; users can
+select a replacement. No action or availability behavior is implied.
 
 If the chosen design uses per-entry ephemeral runtime objects, use typed
 `ConfigEntry.runtime_data`. Set up runtime resources before forwarding
@@ -182,10 +190,11 @@ services "actions"; its Python APIs still use service-call terminology.
 
 ## Persistence and recovery
 
-The earlier project requirements called for persistent reminder state. The
-current brief does not specify which definitions or runtime state survive a
-restart, or how recovery works. Clarify those details with the owner before
-choosing a storage mechanism or promising specific recovery behavior.
+Home Assistant persists Reminder names and selected device IDs as subentry
+configuration. The earlier project requirements also called for persistent
+reminder state. The current brief does not specify which runtime state survives
+a restart, or how recovery works. Clarify those details with the owner before
+choosing runtime storage or promising specific recovery behavior.
 
 Keep durable state distinct from ephemeral tasks, timers, callbacks, and entity
 objects. Use Home Assistant-supported storage after verifying its current API;
@@ -205,9 +214,8 @@ localized state or controls, but avoid unnecessary entities. The brief names
 `repeat_status` as a boolean stop condition; it does not define its entity
 platform or whether users can control it directly.
 
-Choose entity types/count, stable unique IDs, names, device-registry
-relationships, and removal behavior from the UX and runtime model. Use
-appropriate Home Assistant platform base classes and keep entity state
+Choose future entity types/count and stable unique IDs from the UX and runtime
+model. Use appropriate Home Assistant platform base classes and keep entity state
 properties in memory with no I/O. Entities delegate state changes to runtime
 policy rather than owning reminder logic.
 
@@ -238,13 +246,12 @@ compatibility.
 
 ## Decisions and open questions
 
-No material architecture decision has been accepted or recorded; no ADR exists.
-The boundaries above remain proposals. Before feature implementation, resolve
-at least:
+The entry/subentry topology described above is the initial implementation
+decision; the other boundaries remain proposals. Before implementing future
+reminder behavior, resolve at least:
 
 1. Supported Home Assistant and Python versions.
-2. How independently configured Reminder devices map to config entries,
-   subentries, and entities, and how they are added/edited/removed.
+2. Which entities and controls, if any, each Reminder needs.
 3. Weekly schedule timezone/DST behavior, repetition interval bounds, and
    downtime/missed-occurrence policy.
 4. Action and condition schemas, validation, evaluation timing, and failure

@@ -3,13 +3,13 @@
 ## Project context
 
 Recurring Reminders (`recurring_reminders`) is an early Home Assistant custom
-integration scaffold. Its current, revisable product brief describes multiple
+integration. Its current, revisable product brief describes multiple
 independently configured Reminder devices, each with a weekly schedule,
 configured Home Assistant actions or targets, optional repetition in
 5-minute steps, and termination conditions. Repeating defaults to stopping
-when `repeat_status` is off. None of this behavior exists yet: the config flow
-aborts and config-entry setup raises an explicit error. Do not make it appear
-functional with placeholder behavior.
+when `repeat_status` is off. The integration currently creates named Reminder
+devices with a stored device reference only; scheduling and action behavior
+do not exist yet. Do not imply otherwise.
 
 Read [the technical documentation](docs/project-documentation.md) before
 designing or implementing reminder behavior. It distinguishes observed
@@ -24,20 +24,21 @@ automatically removed; consult the owner before changing their scope.
 | Path | Current responsibility |
 | --- | --- |
 | `custom_components/recurring_reminders/manifest.json` | Integration metadata, Marketplace links, and config-flow declaration. |
-| `custom_components/recurring_reminders/__init__.py` | Entry setup; currently rejects setup as not implemented. |
-| `custom_components/recurring_reminders/config_flow.py` | User flow; currently aborts as not implemented. |
-| `custom_components/recurring_reminders/const.py` | Integration domain constant. |
+| `custom_components/recurring_reminders/__init__.py` | Registers and synchronizes Reminder devices. |
+| `custom_components/recurring_reminders/config_flow.py` | Integration and Reminder subentry flows. |
+| `custom_components/recurring_reminders/const.py` | Integration domain and subentry type. |
 | `custom_components/recurring_reminders/translations/en.json` | Complete English strings for the custom integration. |
 | `custom_components/recurring_reminders/brand/` | Integration icon and logo used by Home Assistant and Marketplace. |
-| `tests/test_config_flow.py` | Confirms the user flow aborts without creating an entry. |
-| `tests/test_init.py` | Confirms config-entry setup fails. |
+| `tests/test_config_flow.py` | Exercises Reminder creation, editing, validation, and removal. |
+| `tests/test_init.py` | Exercises entry setup, reload, and removal. |
 | `pyproject.toml`, `requirements-dev.txt` | Pytest configuration, Ruff rules, and development dependencies. |
 | `.github/workflows/ci.yml` | CI runs Ruff, pytest, and hassfest. |
 | `.github/workflows/validate.yaml` | HACS repository validation. |
 | `docs/project-documentation.md` | Technical requirements, proposed architecture, boundaries, and unresolved decisions. |
 
-No reminder model, scheduler, runtime coordinator, persistence, options flow,
-or entity platform exists. The test suite tests scaffold guardrails only.
+Home Assistant persists Reminder configuration in subentries. No scheduler,
+runtime coordinator, persistent runtime state, options flow, or entity
+platform exists.
 
 ## Development requirements
 

@@ -1,8 +1,23 @@
 # Recurring Reminders
 
-Recurring Reminders is an early Home Assistant custom integration scaffold.
-**It is not usable yet:** the configuration flow deliberately aborts and any
-existing config entry fails setup. It is not ready to install or publish.
+Recurring Reminders is an early Home Assistant custom integration. You can
+create named Reminder devices and associate each with another Home Assistant
+device. This association is configuration only: reminders do not yet run.
+
+## Installation and setup
+
+1. Copy `custom_components/recurring_reminders` into your Home Assistant
+   configuration directory's `custom_components` directory, then restart
+   Home Assistant.
+2. In **Settings > Devices & services**, add the **Recurring Reminders**
+   integration. Enter a name and select an existing Home Assistant device for
+   the first Reminder.
+3. Open the integration entry to add, edit, or remove individual Reminders.
+   The device selection can be changed when editing a Reminder.
+
+The integration creates one Home Assistant device per Reminder. Selecting a
+device does not control it or create an automation. Scheduling, repetition,
+notifications, actions, and termination are not implemented.
 
 ## Current product direction
 
@@ -26,7 +41,7 @@ medication and pet-feeding reminders. For example, a medication Reminder could
 run at 9:00 AM on selected days and repeat until acknowledged.
 
 These are intended capabilities, not working features: **the integration does
-not yet create Reminder devices or execute actions.**
+not yet schedule Reminders or execute actions.**
 
 The [technical documentation](docs/README.md) records this current brief,
 implementation status, proposed architecture, and unresolved decisions. The
@@ -47,17 +62,16 @@ ruff format --check .
 pytest
 ```
 
-Tests use Home Assistant's pytest fixtures and exercise the scaffold through
+Tests use Home Assistant's pytest fixtures and exercise the integration through
 Home Assistant. Custom integrations ship completed translations in
 `custom_components/recurring_reminders/translations/en.json`; this project
 does not use `strings.json`.
 
 ## Repository publication checklist
 
-The GitHub repository has not been created or published. Before considering a
-release or Marketplace listing:
+Before considering a release or Marketplace listing:
 
-- Create the public repository at
+- Confirm the repository is public at
   `https://github.com/AndresDuran53/recurring-reminders`.
 - Set a repository description and relevant topics, enable issues, and enable
   private vulnerability reporting.
@@ -65,8 +79,8 @@ release or Marketplace listing:
 - Publish a GitHub release whose tag matches the integration manifest version.
 - Submit the repository to the HACS default catalog when the project is ready.
 
-Passing repository checks does not make this scaffold functional. Do not
-present it as usable until reminder behavior has been implemented and tested.
+Passing repository checks does not mean scheduling or action execution is
+implemented.
 
 ## References
 
